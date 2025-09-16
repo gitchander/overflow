@@ -1,0 +1,73 @@
+package overflow
+
+import (
+	overflowAlt "github.com/rwxe/overflow"
+)
+
+type compInt32 struct{}
+
+func (compInt32) Abs(a int32) (int32, bool) {
+	if a == minInt32 {
+		return 0, false
+	}
+	if a < 0 {
+		a = -a
+	}
+	return a, true
+}
+
+//------------------------------------------------------------------------------
+
+func (compInt32) add1(a, b int32) (int32, bool) {
+	c, ok := overflowAlt.Add32(a, b)
+	if ok {
+		return c, true
+	}
+	return 0, false
+}
+
+func (compInt32) add2(a, b int32) (int32, bool) {
+	const (
+		min = minInt32
+		max = maxInt32
+	)
+	if a < 0 {
+		if b < (min - a) {
+			return 0, false
+		}
+	}
+	if a > 0 {
+		if b > (max - a) {
+			return 0, false
+		}
+	}
+	return a + b, true
+}
+
+func (v compInt32) Add(a, b int32) (int32, bool) {
+	// return v.add1(a, b)
+	return v.add2(a, b)
+}
+
+//------------------------------------------------------------------------------
+
+func (compInt32) Mul(a, b int32) (int32, bool) {
+	return overflowAlt.Mul32(a, b)
+}
+
+func (compInt32) Square(a int32) (int32, bool) {
+	const (
+		// (2 ^ 31) = 2147483647 (MaxInt32)
+		// (46341 ^ 2) = 2147488281
+		// 2147483647 < 2147488281
+
+		lowerLimit = -46341
+		upperLimit = +46341
+	)
+	if (lowerLimit < a) && (a < upperLimit) {
+		return a * a, true
+	}
+	return 0, false
+}
+
+var Int32 Computer[int32] = compInt32{}

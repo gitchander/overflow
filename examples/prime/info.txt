@@ -1,0 +1,7 @@
+https://en.wikipedia.org/wiki/Prime_number
+https://en.wikipedia.org/wiki/List_of_prime_numbers
+https://www.geeksforgeeks.org/print-all-prime-factors-of-a-given-number/
+https://siongui.github.io/2017/05/09/go-find-all-prime-factors-of-integer-number/#footnote-1
+
+A Primality Test
+https://t5k.org/curios/includes/primetest.php

@@ -1,0 +1,23 @@
+package overflow
+
+import (
+	"fmt"
+
+	"golang.org/x/exp/constraints"
+)
+
+type Integer = constraints.Integer
+
+type Computer[T Integer] interface {
+	Abs(a T) (T, bool)
+	Add(a, b T) (T, bool)
+	Mul(a, b T) (T, bool)
+	Square(a T) (T, bool)
+}
+
+func checkHaveWant[T comparable](name string, have, want T) error {
+	if have != want {
+		return fmt.Errorf("invalid %s: have %v, want %v", name, have, want)
+	}
+	return nil
+}
