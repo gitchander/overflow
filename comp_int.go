@@ -1,6 +1,8 @@
 package overflow
 
 import (
+	"math/bits"
+
 	overflowAlt "github.com/rwxe/overflow"
 )
 
@@ -23,9 +25,56 @@ func (compInt) Add(a, b int) (int, bool) {
 	return overflowAlt.Add(a, b)
 }
 
-func (compInt) Mul(a, b int) (int, bool) {
+//------------------------------------------------------------------------------
+
+func (compInt) mul1(a, b int) (int, bool) {
 	return overflowAlt.Mul(a, b)
 }
+
+func intNegAbs(a int) (negative bool, abs uint) {
+	if a < 0 {
+		return true, uint(-a)
+	}
+	return false, uint(a)
+}
+
+func (compInt) mul2(a, b int) (int, bool) {
+
+	var (
+		nA, xA = intNegAbs(a)
+		nB, xB = intNegAbs(b)
+	)
+
+	hi, lo := bits.Mul(xA, xB)
+
+	if hi != 0 {
+		return 0, false
+	}
+
+	neg := nA != nB // result is negative
+
+	const k = bits.UintSize - 1
+	if (lo >> k) == 1 { // last bit = 1
+		isMin := neg && (lo == (1 << k)) // result is min
+		if !(isMin) {
+			return 0, false
+		}
+	}
+
+	r := int(lo)
+	if neg {
+		r = -r
+	}
+
+	return r, true
+}
+
+func (v compInt) Mul(a, b int) (int, bool) {
+	// return v.mul1(a, b)
+	return v.mul2(a, b)
+}
+
+//------------------------------------------------------------------------------
 
 func (compInt) Square(a int) (int, bool) {
 	switch intSize {

@@ -1,6 +1,8 @@
 package overflow
 
 import (
+	"math/bits"
+
 	overflowAlt "github.com/rwxe/overflow"
 )
 
@@ -51,9 +53,54 @@ func (v compInt64) Add(a, b int64) (int64, bool) {
 
 //------------------------------------------------------------------------------
 
-func (compInt64) Mul(a, b int64) (int64, bool) {
+func (compInt64) mul1(a, b int64) (int64, bool) {
 	return overflowAlt.Mul64(a, b)
 }
+
+func int64NegAbs(a int64) (negative bool, abs uint64) {
+	if a < 0 {
+		return true, uint64(-a)
+	}
+	return false, uint64(a)
+}
+
+func (compInt64) mul2(a, b int64) (int64, bool) {
+
+	var (
+		nA, xA = int64NegAbs(a)
+		nB, xB = int64NegAbs(b)
+	)
+
+	hi, lo := bits.Mul64(xA, xB)
+
+	if hi != 0 {
+		return 0, false
+	}
+
+	neg := nA != nB // result is negative
+
+	const k = 64 - 1
+	if (lo >> k) == 1 { // last bit = 1
+		isMin := neg && (lo == (1 << k)) // result is min
+		if !(isMin) {
+			return 0, false
+		}
+	}
+
+	r := int64(lo)
+	if neg {
+		r = -r
+	}
+
+	return r, true
+}
+
+func (v compInt64) Mul(a, b int64) (int64, bool) {
+	// return v.mul1(a, b)
+	return v.mul2(a, b)
+}
+
+//------------------------------------------------------------------------------
 
 func (compInt64) Square(a int64) (int64, bool) {
 	const (

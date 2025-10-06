@@ -11,11 +11,18 @@ import (
 )
 
 func main() {
-	// testPrimeFactorsInt64()
-	testPrimeFactorsUint64()
+	testPrimeFactorsInt64()
+	// testPrimeFactorsUint64()
 	// getPrimeFactors()
 	// testIsPrime()
 	// testProbablyPrime()
+}
+
+func testPrime1() {
+	primer := prime.PrimerUint64
+	a := math.MinInt64
+	x := uint64(a)
+	fmt.Println(primer.PrimeFactors(x))
 }
 
 func testPrimeFactorsInt64() {
