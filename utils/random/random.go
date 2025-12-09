@@ -1,44 +1,49 @@
 package random
 
 import (
+	"fmt"
 	"math/rand"
 )
 
 type Rand = rand.Rand
 
-type Random struct {
+type Randomer struct {
 	baseRand *Rand
 
 	bitsAccum word
 	bitsCount int
 }
 
-func NewRandom(baseRand *Rand) *Random {
-	return &Random{
+func NewRandomer(baseRand *Rand) *Randomer {
+	return &Randomer{
 		baseRand: baseRand,
 	}
 }
 
-func (r *Random) Rand() *Rand {
+func (r *Randomer) Rand() *Rand {
 	return r.baseRand
 }
 
-func (r *Random) Uint32() uint32 {
+func (r *Randomer) Uint32() uint32 {
 	return r.baseRand.Uint32()
 }
 
-func (r *Random) Uint64() uint64 {
+func (r *Randomer) Uint64() uint64 {
 	return r.baseRand.Uint64()
 }
 
-func (r *Random) need(n int) {
+func (r *Randomer) need(n int) {
+	if n > bitsPerWord {
+		err := fmt.Errorf("more bits are needed than the maximum: need %d, max %d", n, bitsPerWord)
+		panic(err)
+	}
 	if r.bitsCount < n {
 		r.bitsAccum = randWord(r.baseRand)
 		r.bitsCount = bitsPerWord
 	}
 }
 
-func (r *Random) Bit() Bit {
+func (r *Randomer) Bit() Bit {
 
 	n := 1
 	r.need(n)
@@ -51,11 +56,11 @@ func (r *Random) Bit() Bit {
 	return v
 }
 
-func (r *Random) Bool() bool {
+func (r *Randomer) Bool() bool {
 	return r.Bit() == 1
 }
 
-func (r *Random) Byte() byte {
+func (r *Randomer) Byte() byte {
 
 	n := bitsPerByte
 	r.need(n)
@@ -68,7 +73,7 @@ func (r *Random) Byte() byte {
 	return v
 }
 
-func (r *Random) FillBytes(bs []byte) {
+func (r *Randomer) FillBytes(bs []byte) {
 
 	n := bitsPerByte
 
@@ -81,4 +86,11 @@ func (r *Random) FillBytes(bs []byte) {
 		r.bitsAccum >>= n
 		r.bitsCount -= n
 	}
+}
+
+func (r *Randomer) Shuffle(n int, swap func(i, j int)) {
+
+	r.baseRand.Shuffle(n, swap)
+
+	//Shuffle(r.baseRand, n, swap)
 }

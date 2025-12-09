@@ -6,6 +6,13 @@ import (
 
 type compInt16 struct{}
 
+func (compInt16) Inverse(a int16) (int16, bool) {
+	if a == minInt16 {
+		return 0, false
+	}
+	return -a, true
+}
+
 func (compInt16) Abs(a int16) (int16, bool) {
 	if a == minInt16 {
 		return 0, false
@@ -17,6 +24,8 @@ func (compInt16) Abs(a int16) (int16, bool) {
 }
 
 //------------------------------------------------------------------------------
+
+// Add
 
 func (compInt16) add1(a, b int16) (int16, bool) {
 	c, ok := overflowAlt.Add16(a, b)

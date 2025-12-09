@@ -6,19 +6,11 @@ import (
 
 type compUint struct{}
 
+func (compUint) Inverse(a uint) (uint, bool) {
+	return 0, false
+}
+
 func (compUint) Abs(a uint) (uint, bool) {
-
-	// switch intSize {
-	// case 32:
-	// 	b, ok := compUint32{}.Abs(uint32(a))
-	// 	return uint(b), ok
-	// case 64:
-	// 	b, ok := compUint64{}.Abs(uint64(a))
-	// 	return uint(b), ok
-	// default:
-	// 	return 0, false
-	// }
-
 	return a, true
 }
 

@@ -8,6 +8,13 @@ import (
 
 type compInt32 struct{}
 
+func (compInt32) Inverse(a int32) (int32, bool) {
+	if a == minInt32 {
+		return 0, false
+	}
+	return -a, true
+}
+
 func (compInt32) Abs(a int32) (int32, bool) {
 	if a == minInt32 {
 		return 0, false
@@ -53,6 +60,8 @@ func (v compInt32) Add(a, b int32) (int32, bool) {
 
 //------------------------------------------------------------------------------
 
+// Mul
+
 func (compInt32) mul1(a, b int32) (int32, bool) {
 	return overflowAlt.Mul32(a, b)
 }
@@ -95,9 +104,41 @@ func (compInt32) mul2(a, b int32) (int32, bool) {
 	return r, true
 }
 
+func (compInt32) mul3(a, b int32) (int32, bool) {
+
+	var (
+		nA, xA = int32NegAbs(a)
+		nB, xB = int32NegAbs(b)
+	)
+
+	hi, lo := bits.Mul32(xA, xB)
+
+	if hi != 0 {
+		return 0, false
+	}
+
+	neg := nA != nB // result is negative
+
+	const k = 32 - 1
+	if (lo >> k) == 1 { // last bit = 1
+		if neg && (lo == (1 << k)) { // result is minInt32
+			return minInt32, true
+		}
+		return 0, false
+	}
+
+	r := int32(lo)
+	if neg {
+		r = -r
+	}
+
+	return r, true
+}
+
 func (v compInt32) Mul(a, b int32) (int32, bool) {
 	// return v.mul1(a, b)
-	return v.mul2(a, b)
+	// return v.mul2(a, b)
+	return v.mul3(a, b)
 }
 
 //------------------------------------------------------------------------------

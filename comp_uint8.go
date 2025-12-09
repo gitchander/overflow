@@ -6,6 +6,10 @@ import (
 
 type compUint8 struct{}
 
+func (compUint8) Inverse(a uint8) (uint8, bool) {
+	return 0, false
+}
+
 func (compUint8) Abs(a uint8) (uint8, bool) {
 	return a, true
 }

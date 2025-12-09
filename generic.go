@@ -8,7 +8,10 @@ import (
 
 type Integer = constraints.Integer
 
+// https://en.wikipedia.org/wiki/Additive_inverse
+
 type Computer[T Integer] interface {
+	Inverse(a T) (T, bool)
 	Abs(a T) (T, bool)
 	Add(a, b T) (T, bool)
 	Mul(a, b T) (T, bool)

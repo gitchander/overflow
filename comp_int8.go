@@ -6,6 +6,13 @@ import (
 
 type compInt8 struct{}
 
+func (compInt8) Inverse(a int8) (int8, bool) {
+	if a == minInt8 {
+		return 0, false
+	}
+	return -a, true
+}
+
 func (compInt8) Abs(a int8) (int8, bool) {
 	if a == minInt8 {
 		return 0, false
@@ -17,6 +24,8 @@ func (compInt8) Abs(a int8) (int8, bool) {
 }
 
 //------------------------------------------------------------------------------
+
+// Add
 
 func (compInt8) add1(a, b int8) (int8, bool) {
 	c, ok := overflowAlt.Add8(a, b)

@@ -199,7 +199,6 @@ func testProbablyPrime() {
 	var n int64
 
 	n = 9223372036854775783 // is prime
-	//n = 2 * 3 * 4 * 5 * 7 * 11
 
 	fmt.Println(prime.ProbablyPrimeInt64(n))
 }

@@ -8,6 +8,7 @@ import (
 const intSize = 32 << (^uint(0) >> 63) // 32 or 64
 
 const (
+	maxUint   = math.MaxUint
 	maxUint8  = math.MaxUint8
 	maxUint16 = math.MaxUint16
 	maxUint32 = math.MaxUint32
@@ -15,6 +16,9 @@ const (
 )
 
 const (
+	minInt = math.MinInt
+	maxInt = math.MaxInt
+
 	minInt8 = math.MinInt8
 	maxInt8 = math.MaxInt8
 

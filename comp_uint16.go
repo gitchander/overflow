@@ -6,6 +6,10 @@ import (
 
 type compUint16 struct{}
 
+func (compUint16) Inverse(a uint16) (uint16, bool) {
+	return 0, false
+}
+
 func (compUint16) Abs(a uint16) (uint16, bool) {
 	return a, true
 }

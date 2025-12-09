@@ -11,14 +11,14 @@ func RandBool(r *Rand) bool {
 }
 
 func RandBools(r *Rand, bs []bool) {
-	d := NewRandom(r)
+	d := NewRandomer(r)
 	for i := range bs {
 		bs[i] = d.Bool()
 	}
 }
 
 func RandBytes(r *Rand, bs []byte) {
-	d := NewRandom(r)
+	d := NewRandomer(r)
 	d.FillBytes(bs)
 }
 
