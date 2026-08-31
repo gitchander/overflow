@@ -63,6 +63,11 @@ func (v compUint64) Mul(a, b uint64) (uint64, bool) {
 	return v.mul2(a, b)
 }
 
+func (v compUint64) MulFull(a, b uint64) (hi, lo uint64) {
+	hi, lo = bits.Mul64(a, b)
+	return
+}
+
 //------------------------------------------------------------------------------
 
 func (compUint64) Square(a uint64) (uint64, bool) {
@@ -76,3 +81,4 @@ func (compUint64) Square(a uint64) (uint64, bool) {
 }
 
 var Uint64 Computer[uint64] = compUint64{}
+var Uint64Ext = compUint64{}

@@ -62,18 +62,11 @@ func (v compInt64) Add(a, b int64) (int64, bool) {
 
 // Mul
 
-func (compInt64) mul1(a, b int64) (int64, bool) {
+func (compInt64) mulLo1(a, b int64) (int64, bool) {
 	return overflowAlt.Mul64(a, b)
 }
 
-func int64NegAbs(a int64) (negative bool, abs uint64) {
-	if a < 0 {
-		return true, uint64(-a)
-	}
-	return false, uint64(a)
-}
-
-func (compInt64) mul2(a, b int64) (int64, bool) {
+func (compInt64) mulLo2(a, b int64) (int64, bool) {
 
 	var (
 		nA, xA = int64NegAbs(a)
@@ -82,11 +75,13 @@ func (compInt64) mul2(a, b int64) (int64, bool) {
 
 	hi, lo := bits.Mul64(xA, xB)
 
+	neg := nA != nB // result is negative
+
+	//------------------------------------------------
+
 	if hi != 0 {
 		return 0, false
 	}
-
-	neg := nA != nB // result is negative
 
 	const k = 64 - 1
 	if (lo >> k) == 1 { // last bit = 1
@@ -104,7 +99,7 @@ func (compInt64) mul2(a, b int64) (int64, bool) {
 	return r, true
 }
 
-func (compInt64) mul3(a, b int64) (int64, bool) {
+func (compInt64) mulLo3(a, b int64) (int64, bool) {
 
 	var (
 		nA, xA = int64NegAbs(a)
@@ -113,11 +108,37 @@ func (compInt64) mul3(a, b int64) (int64, bool) {
 
 	hi, lo := bits.Mul64(xA, xB)
 
+	neg := nA != nB // result is negative
+
+	//------------------------------------------------
+
 	if hi != 0 {
 		return 0, false
 	}
 
-	neg := nA != nB // result is negative
+	const k = 64 - 1
+	if (lo >> k) == 1 { // last bit = 1
+		if neg && (lo == (1 << k)) { // result is minInt64
+			return minInt64, true
+		}
+		return 0, false
+	}
+
+	r := int64(lo)
+	if neg {
+		r = -r
+	}
+
+	return r, true
+}
+
+func (v compInt64) mulLo4(a, b int64) (int64, bool) {
+
+	neg, hi, lo := v.MulFull(a, b)
+
+	if hi != 0 {
+		return 0, false
+	}
 
 	const k = 64 - 1
 	if (lo >> k) == 1 { // last bit = 1
@@ -136,9 +157,24 @@ func (compInt64) mul3(a, b int64) (int64, bool) {
 }
 
 func (v compInt64) Mul(a, b int64) (int64, bool) {
-	// return v.mul1(a, b)
-	// return v.mul2(a, b)
-	return v.mul3(a, b)
+	// return v.mulLo1(a, b)
+	// return v.mulLo2(a, b)
+	// return v.mulLo3(a, b)
+	return v.mulLo4(a, b)
+}
+
+func (compInt64) MulFull(a, b int64) (neg bool, hi, lo uint64) {
+
+	var (
+		negA, absA = int64NegAbs(a)
+		negB, absB = int64NegAbs(b)
+	)
+
+	hi, lo = bits.Mul64(absA, absB)
+
+	neg = (negA != negB)
+
+	return
 }
 
 //------------------------------------------------------------------------------
@@ -159,3 +195,25 @@ func (compInt64) Square(a int64) (int64, bool) {
 }
 
 var Int64 Computer[int64] = compInt64{}
+var Int64Ext = compInt64{}
+
+//------------------------------------------------------------------------------
+
+// func int64NegAbs(a int64) (neg bool, abs uint64) {
+// 	if a < 0 {
+// 		return true, uint64(-a)
+// 	}
+// 	return false, uint64(a)
+// }
+
+// neg - negative
+
+func int64NegAbs(a int64) (neg bool, abs uint64) {
+
+	mask := a >> 63
+
+	neg = (mask != 0)
+	abs = uint64((a ^ mask) - mask)
+
+	return
+}

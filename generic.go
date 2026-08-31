@@ -16,6 +16,8 @@ type Computer[T Integer] interface {
 	Add(a, b T) (T, bool)
 	Mul(a, b T) (T, bool)
 	Square(a T) (T, bool)
+
+	//MulFull(a, b T) (neg bool, hi, lo T)
 }
 
 func checkHaveWant[T comparable](name string, have, want T) error {
